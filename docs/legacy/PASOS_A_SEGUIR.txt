@@ -1,0 +1,211 @@
+═══════════════════════════════════════════════════════════════
+   🏥 HOSPITAL DE ADICCIONES - SISTEMA DE GESTIÓN
+   PASOS A SEGUIR PARA PONER EN FUNCIONAMIENTO
+═══════════════════════════════════════════════════════════════
+
+📍 UBICACIÓN DEL PROYECTO:
+C:\Users\Mati\Documents\Proyecto 1\hospital-adicciones
+
+═══════════════════════════════════════════════════════════════
+PASO 1: INSTALAR POSTGRESQL
+═══════════════════════════════════════════════════════════════
+
+1. Descargar PostgreSQL desde:
+   https://www.postgresql.org/download/
+
+2. Instalar PostgreSQL 15 o superior
+
+3. Durante instalación:
+   ✓ Usuario: postgres
+   ✓ Contraseña: [ANOTAR ESTA CONTRASEÑA]
+   ✓ Puerto: 5432
+   ✓ Instalar pgAdmin 4: SÍ
+
+4. Abrir pgAdmin 4
+
+5. Crear base de datos:
+   - Clic derecho en "Databases"
+   - "Create" → "Database"
+   - Nombre: hospital_adicciones
+   - Save
+
+═══════════════════════════════════════════════════════════════
+PASO 2: CONFIGURAR BACKEND
+═══════════════════════════════════════════════════════════════
+
+1. Abrir PowerShell o CMD
+
+2. Ir a la carpeta del servidor:
+   cd "C:\Users\Mati\Documents\Proyecto 1\hospital-adicciones\server"
+
+3. Instalar dependencias:
+   npm install
+
+4. Copiar archivo de configuración:
+   copy .env.example .env
+
+5. Editar archivo .env:
+   - Abrir con Notepad: notepad .env
+   - Cambiar "tu_password" por tu contraseña de PostgreSQL
+   - Guardar y cerrar
+
+6. Generar cliente de Prisma:
+   npm run prisma:generate
+
+7. Crear tablas en la base de datos:
+   npm run prisma:migrate
+   (Cuando pregunte nombre: escribir "init")
+
+8. Poblar base de datos con datos de prueba:
+   npm run prisma:seed
+
+9. Iniciar servidor:
+   npm run dev
+
+✅ RESULTADO ESPERADO:
+   Deberías ver:
+   🚀 Servidor corriendo en puerto 5000
+   📍 Entorno: development
+   🌐 Frontend URL: http://localhost:5173
+   Cron jobs iniciados
+
+⚠️ IMPORTANTE: DEJAR ESTA VENTANA ABIERTA
+
+═══════════════════════════════════════════════════════════════
+PASO 3: CONFIGURAR FRONTEND
+═══════════════════════════════════════════════════════════════
+
+1. Abrir NUEVA PowerShell o CMD (segunda ventana)
+
+2. Ir a la carpeta del cliente:
+   cd "C:\Users\Mati\Documents\Proyecto 1\hospital-adicciones\client"
+
+3. Instalar dependencias:
+   npm install
+
+4. Iniciar aplicación:
+   npm run dev
+
+✅ RESULTADO ESPERADO:
+   Deberías ver:
+   VITE v6.x.x  ready in XXX ms
+   ➜  Local:   http://localhost:5173/
+
+⚠️ IMPORTANTE: DEJAR ESTA VENTANA ABIERTA TAMBIÉN
+
+═══════════════════════════════════════════════════════════════
+PASO 4: PROBAR LA APLICACIÓN
+═══════════════════════════════════════════════════════════════
+
+1. Abrir navegador en:
+   http://localhost:5173
+
+2. Deberías ver la pantalla de LOGIN
+
+3. Iniciar sesión como ADMINISTRADOR:
+   Email: admin@hospital.com
+   Contraseña: admin123
+
+4. O como DOCTOR:
+   Email: doctor1@hospital.com
+   Contraseña: doctor123
+
+✅ Si puedes hacer login, ¡TODO FUNCIONA!
+
+═══════════════════════════════════════════════════════════════
+PRÓXIMOS PASOS
+═══════════════════════════════════════════════════════════════
+
+Ahora que todo funciona, puedes:
+
+1. Explorar la API en:
+   http://localhost:5000/api
+
+2. Ver la base de datos en navegador:
+   npm run prisma:studio
+   (ejecutar en carpeta /server)
+
+3. Leer la documentación:
+   📄 README.md - Guía completa
+   📄 API_DOCUMENTATION.md - Referencia de API
+   📄 GUIA_DESARROLLO.md - Guía para desarrollar frontend
+
+4. Desarrollar las páginas del frontend siguiendo:
+   GUIA_DESARROLLO.md
+
+═══════════════════════════════════════════════════════════════
+SOLUCIÓN DE PROBLEMAS
+═══════════════════════════════════════════════════════════════
+
+❌ Error: "Can't reach database server"
+   → Revisar DATABASE_URL en server/.env
+   → Verificar que PostgreSQL esté corriendo
+   → Confirmar que existe la BD "hospital_adicciones"
+
+❌ Error: "Port 5000 already in use"
+   → Cambiar PORT en server/.env a otro (ej: 5001)
+   → O cerrar el proceso que usa el puerto 5000
+
+❌ Frontend muestra página en blanco
+   → Abrir Consola del navegador (F12) y ver errores
+   → Verificar que backend esté corriendo
+   → Verificar que no haya errores en terminal del client
+
+❌ Login no funciona
+   → Verificar que backend esté corriendo
+   → Ver errores en consola del navegador (F12)
+   → Verificar credenciales correctas
+
+═══════════════════════════════════════════════════════════════
+COMANDOS ÚTILES
+═══════════════════════════════════════════════════════════════
+
+Backend (/server):
+  npm run dev              → Iniciar servidor
+  npm run prisma:studio    → Ver BD en navegador
+  npm run prisma:migrate   → Crear nueva migración
+
+Frontend (/client):
+  npm run dev              → Iniciar aplicación
+  npm run build            → Compilar para producción
+
+═══════════════════════════════════════════════════════════════
+ESTRUCTURA DE LO QUE SE CREÓ
+═══════════════════════════════════════════════════════════════
+
+Backend ✅ (100% Funcional):
+  ✅ Base de datos completa con 10 modelos
+  ✅ API REST con 50+ endpoints
+  ✅ Sistema de autenticación (JWT)
+  ✅ Sistema de permisos (Admin/Doctor)
+  ✅ Envío automático de emails
+  ✅ Exportación a Excel
+  ✅ Tareas programadas (cron jobs)
+  ✅ Datos de prueba (seed)
+
+Frontend ⚠️ (Base funcional):
+  ✅ Login completo
+  ✅ Routing configurado
+  ✅ Integración con API
+  ⚠️ Páginas por desarrollar (tienes guía completa)
+
+═══════════════════════════════════════════════════════════════
+CONTACTO
+═══════════════════════════════════════════════════════════════
+
+Si tienes problemas:
+1. Lee README.md para más detalles
+2. Revisa RESUMEN_PROYECTO.md para entender todo
+3. Consulta API_DOCUMENTATION.md para la API
+4. Usa GUIA_DESARROLLO.md para completar el frontend
+
+═══════════════════════════════════════════════════════════════
+
+¡El proyecto está listo para usar! 🎉
+
+Backend: 100% funcional ✅
+Frontend: Estructura base + Login ✅
+
+Tiempo estimado para completar frontend: 7-14 días
+
+═══════════════════════════════════════════════════════════════

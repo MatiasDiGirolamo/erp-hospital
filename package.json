@@ -1,0 +1,25 @@
+{
+  "name": "hospital-adicciones-platform",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Plataforma SaaS multiempresa para gestion clinica",
+  "scripts": {
+    "install:client": "npm install --prefix client",
+    "install:server": "npm install --prefix server",
+    "install:all": "npm run install:server && npm run install:client",
+    "dev:client": "npm run dev --prefix client",
+    "dev:server": "npm run dev --prefix server",
+    "build:client": "npm run build --prefix client",
+    "lint:client": "npm run lint --prefix client",
+    "lint:server": "npm run lint --prefix server",
+    "lint": "npm run lint:server && npm run lint:client",
+    "format": "npm run format --prefix server && npm run format --prefix client",
+    "format:check": "npm run format:check --prefix server && npm run format:check --prefix client",
+    "prisma:generate": "npm run prisma:generate --prefix server",
+    "prisma:seed": "npm run prisma:seed --prefix server",
+    "db:push": "npm run db:push --prefix server",
+    "test:client": "npm run test --prefix client",
+    "test:server": "npm run test --prefix server",
+    "test": "npm run test:server && npm run test:client"
+  }
+}

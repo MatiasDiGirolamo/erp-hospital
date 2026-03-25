@@ -1,0 +1,629 @@
+// Prisma schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Empresa {
+  id               String            @id @default(uuid())
+  nombre           String
+  slug             String            @unique
+  nombreAplicacion String?
+  logoDataUrl      String?
+  faviconDataUrl   String?
+  portadaLoginDataUrl String?
+  colorPrimario    String?           @default("#2563eb")
+  loginTitulo      String?
+  loginSubtitulo   String?
+  cuit             String?
+  email            String?
+  telefono         String?
+  direccion        String?
+  razonSocial      String?
+  pieReportes      String?
+  condicionesTexto String?
+  planComercial    PlanComercialEmpresa @default(CUSTOM)
+  abonoBaseMensual Float             @default(0)
+  precioModuloPacientes Float        @default(0)
+  precioModuloFacturacion Float      @default(0)
+  precioModuloGastos Float           @default(0)
+  precioModuloAuditoria Float        @default(0)
+  precioModuloBranding Float         @default(0)
+  precioModuloReportes Float         @default(0)
+  precioModuloAgenda Float           @default(0)
+  precioModuloCaja Float             @default(0)
+  ultimoMontoCobrado Float?
+  ultimoPagoAbono  DateTime?
+  proximoVencimientoAbono DateTime?
+  observacionesComerciales String?
+  suspensionAutomaticaMora Boolean      @default(false)
+  diasGraciaMora   Int                  @default(5)
+  moduloPacientes  Boolean           @default(true)
+  moduloFacturacion Boolean          @default(true)
+  moduloGastos     Boolean           @default(true)
+  moduloAuditoria  Boolean           @default(true)
+  moduloBranding   Boolean           @default(true)
+  moduloReportes   Boolean           @default(true)
+  moduloAgenda     Boolean           @default(true)
+  moduloCaja       Boolean           @default(true)
+  activa           Boolean           @default(true)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  users            User[]
+  pacientes        Paciente[]
+  historiasClinicas HistoriaClinica[]
+  obrasSociales    ObraSocial[]
+  pacientesObrasSociales PacienteObraSocial[]
+  planes           Plan[]
+  pagos            Pago[]
+  gastos           Gasto[]
+  facturas         Factura[]
+  auditLogs        AuditLog[]
+  historiaAdjuntos HistoriaAdjunto[]
+  alertasOperativas AlertaOperativa[]
+  turnos           Turno[]
+  movimientosCaja  MovimientoCaja[]
+  cobrosEmpresa    CobroEmpresa[]
+
+  @@map("empresas")
+}
+
+// Users
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  password     String
+  nombre       String
+  apellido     String
+  role         Role      @default(DOCTOR)
+  especialidad String?
+  telefono     String?
+  activo       Boolean   @default(true)
+  empresaId    String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  empresa      Empresa?  @relation(fields: [empresaId], references: [id])
+
+  // Relaciones
+  pacientesAsignados Paciente[]
+  historiasClinicas  HistoriaClinica[]
+  auditLogs          AuditLog[]
+  passwordResetTokens PasswordResetToken[]
+  turnosProfesional  Turno[]              @relation("TurnosProfesional")
+  movimientosCajaCreados MovimientoCaja[] @relation("MovimientosCajaCreados")
+  cobrosEmpresaCreados CobroEmpresa[]     @relation("CobrosEmpresaCreados")
+
+  @@index([empresaId])
+  @@map("users")
+}
+
+enum Role {
+  SUPERADMIN
+  ADMIN
+  COORDINADOR
+  DOCTOR
+  RECEPCION
+  FACTURACION
+}
+
+enum PlanComercialEmpresa {
+  CUSTOM
+  BASE
+  CLINICA
+  INSTITUCIONAL
+}
+
+// Pacientes
+model Paciente {
+  id                          String               @id @default(uuid())
+  empresaId                   String
+  nombre                      String
+  apellido                    String
+  dni                         String
+  tipoIngreso                 TipoIngreso          @default(PRIVADO)
+  moduloInstitucional         ModuloInstitucional  @default(AMBULATORIO)
+  equipoAsignado              String?
+  fechaNacimiento             DateTime?
+  telefono                    String?
+  email                       String?
+  direccion                   String?
+  contactoEmergencia          String?
+  telefonoEmergencia          String?
+  contratoAdmisionFirmado     Boolean              @default(false)
+  consentimientoInformadoFirmado Boolean           @default(false)
+  cesionDerechosFirmada       Boolean              @default(false)
+  hojaMedicacionCompleta      Boolean              @default(false)
+  fichaMedicaCompleta         Boolean              @default(false)
+  montoIngreso                Float?
+  fechaVencimientoIngreso     DateTime?
+  actualizacionIndecActiva    Boolean              @default(false)
+  ultimaActualizacionIndec    DateTime?
+  proximaActualizacionIndec   DateTime?
+  razonSocialFacturacion      String?
+  cuitFacturacion             String?
+  domicilioFacturacion        String?
+  condicionIvaFacturacion     String?
+  fechaIngreso                DateTime             @default(now())
+  estado                      EstadoPaciente       @default(ACTIVO)
+  observaciones               String?
+
+  // Relacion con doctor
+  doctorId String?
+  doctor   User? @relation(fields: [doctorId], references: [id])
+  empresa  Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relaciones
+  historiasClinicas HistoriaClinica[]
+  planes            Plan[]
+  pagos             Pago[]
+  obrasSociales     PacienteObraSocial[]
+  facturas          Factura[]
+  alertasOperativas AlertaOperativa[]
+  turnos            Turno[]
+  movimientosCaja   MovimientoCaja[]
+
+  @@unique([empresaId, dni])
+  @@index([empresaId])
+  @@map("pacientes")
+}
+
+enum EstadoPaciente {
+  ACTIVO
+  ALTA_MEDICA
+  ABANDONO
+  DERIVADO
+  SUSPENDIDO
+}
+
+enum TipoIngreso {
+  PRIVADO
+  OBRA_SOCIAL
+}
+
+enum ModuloInstitucional {
+  INTERNACION_HOSPITAL_DIA
+  REINSERCION_SOCIAL
+  AMBULATORIO
+}
+
+// Historias Clinicas
+model HistoriaClinica {
+  id            String   @id @default(uuid())
+  empresaId      String
+  fecha         DateTime @default(now())
+  contenido     String   @db.Text
+  diagnostico   String?
+  tratamiento   String?
+  observaciones String?
+
+  // Relaciones
+  pacienteId String
+  paciente   Paciente @relation(fields: [pacienteId], references: [id], onDelete: Cascade)
+
+  doctorId String
+  doctor   User @relation(fields: [doctorId], references: [id])
+  empresa  Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  adjuntos HistoriaAdjunto[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("historias_clinicas")
+  @@index([empresaId])
+  @@index([pacienteId])
+  @@index([doctorId])
+}
+
+// Obras Sociales
+model ObraSocial {
+  id        String   @id @default(uuid())
+  empresaId  String
+  nombre    String
+  codigo    String?
+  telefono  String?
+  email     String?
+  direccion String?
+  activa    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relaciones
+  empresa   Empresa  @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  pacientes PacienteObraSocial[]
+
+  @@unique([empresaId, nombre])
+  @@unique([empresaId, codigo])
+  @@index([empresaId])
+  @@map("obras_sociales")
+}
+
+// Relacion Paciente - Obra Social
+model PacienteObraSocial {
+  id             String  @id @default(uuid())
+  empresaId       String
+  numeroAfiliado String
+  planCobertura  String?
+  vigente        Boolean @default(true)
+
+  pacienteId String
+  paciente   Paciente @relation(fields: [pacienteId], references: [id], onDelete: Cascade)
+
+  obraSocialId String
+  obraSocial   ObraSocial @relation(fields: [obraSocialId], references: [id])
+  empresa      Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([empresaId, pacienteId, obraSocialId])
+  @@index([empresaId])
+  @@map("pacientes_obras_sociales")
+}
+
+// Planes de Tratamiento
+model Plan {
+  id               String       @id @default(uuid())
+  empresaId        String
+  tipo             TipoPlan
+  duracion         DuracionPlan
+  monto            Float
+  fechaInicio      DateTime     @default(now())
+  fechaVencimiento DateTime
+  modalidadPago    ModalidadPago
+  estadoPago       EstadoPago   @default(PENDIENTE)
+  observaciones    String?
+
+  // Relaciones
+  pacienteId String
+  paciente   Paciente @relation(fields: [pacienteId], references: [id], onDelete: Cascade)
+  empresa    Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+
+  pagos Pago[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("planes")
+  @@index([empresaId])
+  @@index([pacienteId])
+  @@index([estadoPago])
+  @@index([fechaVencimiento])
+}
+
+enum TipoPlan {
+  PARTICULAR
+  OBRA_SOCIAL
+}
+
+enum DuracionPlan {
+  MENSUAL
+  TRES_MESES
+  SEIS_MESES
+}
+
+enum ModalidadPago {
+  EFECTIVO
+  TRANSFERENCIA
+  TARJETA_DEBITO
+  TARJETA_CREDITO
+  OBRA_SOCIAL
+}
+
+enum EstadoPago {
+  PENDIENTE
+  AL_DIA
+  POR_VENCER
+  VENCIDO
+}
+
+// Pagos
+model Pago {
+  id            String       @id @default(uuid())
+  empresaId     String
+  monto         Float
+  fecha         DateTime     @default(now())
+  metodoPago    ModalidadPago
+  comprobante   String?
+  observaciones String?
+
+  // Relaciones
+  pacienteId String
+  paciente   Paciente @relation(fields: [pacienteId], references: [id], onDelete: Cascade)
+
+  planId String
+  plan   Plan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  empresa Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  movimientosCaja MovimientoCaja[]
+
+  @@map("pagos")
+  @@index([empresaId])
+  @@index([pacienteId])
+  @@index([planId])
+}
+
+// Gastos
+model Gasto {
+  id            String        @id @default(uuid())
+  empresaId     String
+  descripcion   String
+  monto         Float
+  categoria     CategoriaGasto
+  fecha         DateTime      @default(now())
+  comprobante   String?
+  proveedor     String?
+  observaciones String?
+
+  empresa   Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("gastos")
+  @@index([empresaId])
+  @@index([categoria])
+  @@index([fecha])
+}
+
+enum CategoriaGasto {
+  SUELDOS
+  SERVICIOS
+  INSUMOS_MEDICOS
+  ALIMENTOS
+  MANTENIMIENTO
+  EQUIPAMIENTO
+  IMPUESTOS
+  SEGUROS
+  MARKETING
+  CAPACITACION
+  OTROS
+}
+
+// Facturacion
+model Factura {
+  id               String        @id @default(uuid())
+  empresaId        String
+  numeroFactura    String?
+  periodoInicio    DateTime
+  periodoFin       DateTime
+  fechaEmision     DateTime      @default(now())
+  fechaVencimiento DateTime?
+  monto            Float
+  estado           EstadoFactura @default(PENDIENTE)
+  observaciones    String?
+
+  pacienteId String
+  paciente   Paciente @relation(fields: [pacienteId], references: [id], onDelete: Cascade)
+  empresa    Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  alertasOperativas AlertaOperativa[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("facturas")
+  @@index([empresaId])
+  @@index([pacienteId])
+  @@index([periodoInicio, periodoFin])
+}
+
+enum EstadoFactura {
+  PENDIENTE
+  EMITIDA
+  PAGADA
+  VENCIDA
+  ANULADA
+}
+
+model HistoriaAdjunto {
+  id                String          @id @default(uuid())
+  empresaId         String
+  historiaClinicaId String
+  nombreArchivo     String
+  mimeType          String
+  tamanoBytes       Int
+  dataUrl           String          @db.Text
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  empresa         Empresa         @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  historiaClinica HistoriaClinica @relation(fields: [historiaClinicaId], references: [id], onDelete: Cascade)
+
+  @@index([empresaId])
+  @@index([historiaClinicaId])
+  @@map("historias_adjuntos")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  userId     String
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  empresaId   String?
+  userId      String?
+  accion      String
+  recurso     String
+  recursoId   String?
+  descripcion String
+  metadata    Json?
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  empresa Empresa? @relation(fields: [empresaId], references: [id], onDelete: SetNull)
+  user    User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([empresaId])
+  @@index([userId])
+  @@index([recurso])
+  @@index([accion])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+enum EstadoTurno {
+  PENDIENTE
+  CONFIRMADO
+  CANCELADO
+  ATENDIDO
+  AUSENTE
+}
+
+enum TipoAsistenteTurno {
+  PACIENTE_EXISTENTE
+  ADMISION
+}
+
+model Turno {
+  id               String      @id @default(uuid())
+  empresaId        String
+  pacienteId       String?
+  profesionalId    String?
+  tipoAsistente    TipoAsistenteTurno @default(PACIENTE_EXISTENTE)
+  nombreContacto   String?
+  apellidoContacto String?
+  dniContacto      String?
+  telefonoContacto String?
+  emailContacto    String?
+  fechaHora        DateTime
+  duracionMinutos  Int         @default(60)
+  estado           EstadoTurno @default(PENDIENTE)
+  tipoConsulta     String?
+  motivo           String?
+  observaciones    String?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  empresa      Empresa  @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  paciente     Paciente? @relation(fields: [pacienteId], references: [id], onDelete: SetNull)
+  profesional  User?     @relation("TurnosProfesional", fields: [profesionalId], references: [id], onDelete: SetNull)
+
+  @@index([empresaId, fechaHora])
+  @@index([profesionalId, fechaHora])
+  @@index([pacienteId])
+  @@map("turnos")
+}
+
+enum TipoMovimientoCaja {
+  INGRESO
+  EGRESO
+  AJUSTE
+}
+
+enum MetodoMovimientoCaja {
+  EFECTIVO
+  TRANSFERENCIA
+  TARJETA
+  OTRO
+}
+
+model MovimientoCaja {
+  id            String              @id @default(uuid())
+  empresaId     String
+  pacienteId    String?
+  pagoId        String?
+  createdById   String?
+  tipo          TipoMovimientoCaja
+  concepto      String
+  categoria     String?
+  monto         Float
+  fecha         DateTime            @default(now())
+  metodo        MetodoMovimientoCaja @default(EFECTIVO)
+  referencia    String?
+  observaciones String?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  empresa    Empresa   @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  paciente   Paciente? @relation(fields: [pacienteId], references: [id], onDelete: SetNull)
+  pago       Pago?     @relation(fields: [pagoId], references: [id], onDelete: SetNull)
+  createdBy  User?     @relation("MovimientosCajaCreados", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([empresaId, fecha])
+  @@index([tipo, fecha])
+  @@index([pacienteId])
+  @@index([pagoId])
+  @@map("movimientos_caja")
+}
+
+model CobroEmpresa {
+  id                 String    @id @default(uuid())
+  empresaId          String
+  createdById        String?
+  monto              Float
+  fechaPago          DateTime  @default(now())
+  periodoReferencia  String?
+  proximoVencimiento DateTime?
+  observaciones      String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  empresa   Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  createdBy User?   @relation("CobrosEmpresaCreados", fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([empresaId, fechaPago])
+  @@index([createdById])
+  @@map("cobros_empresa")
+}
+
+enum TipoAlertaOperativa {
+  PACIENTE_SIN_DOCTOR
+  DOCUMENTACION_INCOMPLETA
+  FACTURA_VENCIDA
+  INDEC_PENDIENTE
+}
+
+enum SeveridadAlerta {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+model AlertaOperativa {
+  id          String              @id @default(uuid())
+  empresaId   String
+  pacienteId  String?
+  facturaId   String?
+  tipo        TipoAlertaOperativa
+  severidad   SeveridadAlerta     @default(INFO)
+  titulo      String
+  descripcion String
+  metadata    Json?
+  resuelta    Boolean             @default(false)
+  resueltaAt  DateTime?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  empresa Empresa  @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  paciente Paciente? @relation(fields: [pacienteId], references: [id], onDelete: Cascade)
+  factura Factura? @relation(fields: [facturaId], references: [id], onDelete: Cascade)
+
+  @@index([empresaId, resuelta])
+  @@index([tipo, resuelta])
+  @@index([pacienteId])
+  @@index([facturaId])
+  @@map("alertas_operativas")
+}

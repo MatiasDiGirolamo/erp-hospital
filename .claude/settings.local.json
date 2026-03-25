@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(wc -l \"C:\\\\Users\\\\Mati\\\\Documents\\\\Proyecto 1\\\\hospital-adicciones\\\\server\\\\src\\\\controllers\"/*.js)",
+      "Bash(wc -l \"C:\\\\Users\\\\Mati\\\\Documents\\\\Proyecto 1\\\\hospital-adicciones\\\\client\\\\src\\\\pages\"/*.jsx)",
+      "Bash(find \"C:\\\\Users\\\\Mati\\\\Documents\\\\Proyecto 1\\\\hospital-adicciones\\\\server\\\\src\\\\controllers\" -type f -name \"*.js\" -exec wc -l {} +)",
+      "Bash(npx vitest run)"
+    ]
+  }
+}

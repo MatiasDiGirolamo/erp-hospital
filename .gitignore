@@ -15,6 +15,7 @@ client/.env.local
 # OS / editors
 .DS_Store
 Thumbs.db
+.claude/
 .idea/
 .vscode/
 
